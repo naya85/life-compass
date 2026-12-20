@@ -40,6 +40,9 @@
   }
   const setMountain = pct => { const idx = Math.min(5, Math.floor(pct / (100 / 6))); for (const m of [$('mtnBack'), $('mtnFront')]) [...m.children].forEach((img, i) => img.classList.toggle('on', i === idx)); };
 
+  // Anchor values lead wherever values are listed
+  const anchorsFirst = (vals = []) => [...vals.filter(v => v.anchor), ...vals.filter(v => !v.anchor)];
+
   /* ---------- Rings: one per goal ---------- */
   let hovering = null;
   function renderRings(plan, pctAll){
@@ -47,7 +50,7 @@
     const goals = plan.goals.filter(g => g.status !== 'dropped').slice(0, 3);
     const W = 14, gap = 5;
     host.append(svg('path', { id: 'arc', d: 'M 100 100 m -110 0 a 110 110 0 1 1 220 0 a 110 110 0 1 1 -220 0', fill: 'none' }));
-    const values = (plan.person.values || []).slice(0, 4).map(v => v.name);
+    const values = anchorsFirst(plan.person.values).slice(0, 4).map(v => v.name);
     values.forEach((name, i, a) => { const t = svg('text', { class: 'ring-label', 'text-anchor': 'middle' }); const tp = svg('textPath', { href: '#arc', startOffset: (a.length === 1 ? 25 : 7 + i * (36 / (a.length - 1))) + '%' }); tp.textContent = name; t.append(tp); host.append(t); });
     goals.forEach((g, i) => {
       const r = 100 - W / 2 - 4 - i * (W + gap), C = 2 * Math.PI * r;
@@ -236,6 +239,17 @@
       goals.append(el('div', { class: 'goal' }, el('div', { class: 'goal-top' }, dot, el('span', { class: 'goal-area', text: `${g.area.charAt(0).toUpperCase() + g.area.slice(1)} · ${g.value}` })),
         el('h3', { text: g.statement }), g.identity ? el('p', { class: 'identity', text: `"${g.identity}"` }) : null, bar, list, addStep));
     });
+
+    // Values (anchors first) and non-negotiables
+    const vals = anchorsFirst(plan.person.values), nn = plan.person.nonNegotiables || [];
+    const nAnch = vals.filter(v => v.anchor).length;
+    $('valuesCard').hidden = !vals.length && !nn.length;
+    $('valuesMeta').textContent = vals.length ? `${vals.length} value${vals.length === 1 ? '' : 's'}${nAnch ? ` · ${nAnch} anchor${nAnch === 1 ? '' : 's'}` : ''}` : '';
+    const vl = $('vals'); vl.textContent = ''; vl.hidden = !vals.length;
+    for (const v of vals) vl.append(el('li', { class: v.anchor ? 'anchor' : '' }, el('b', {}, document.createTextNode(v.name), v.anchor ? el('span', { class: 'badge', text: 'Anchor' }) : null), v.meaning ? el('span', { text: v.meaning }) : null));
+    $('nnBox').hidden = !nn.length;
+    const nl = $('nnList'); nl.textContent = '';
+    for (const t of nn) nl.append(el('li', { text: t }));
 
     // Wins
     const wins = $('wins'); wins.textContent = '';

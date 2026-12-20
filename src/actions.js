@@ -50,9 +50,22 @@ export const ACTIONS = {
   },
   save_values: {
     title: 'Save values',
-    description: 'Save the person\'s 3 to 5 guiding values, each with what it means to them in their own words. Replaces the current list.',
-    input: { values: z.array(z.object({ name: text(), meaning: text() })).min(1).max(5) },
-    run(plan, { values }){ plan.person.values = values; return ok(status(plan), 'Values saved.'); },
+    description: 'Save the person\'s 3 to 6 guiding values, each with what it means to them in their own words. Mark up to 2 as anchors (anchor: true): the ones they would keep if they could keep only two. Replaces the current list.',
+    input: { values: z.array(z.object({ name: text(), meaning: text(), anchor: z.boolean().optional() })).min(1).max(6) },
+    run(plan, { values }){
+      if (values.filter(v => v.anchor).length > 2) return err('Mark at most 2 values as anchors.');
+      plan.person.values = values.map(({ anchor, ...v }) => anchor ? { ...v, anchor: true } : v);
+      return ok(status(plan), 'Values saved.');
+    },
+  },
+  save_non_negotiables: {
+    title: 'Save non-negotiables',
+    description: 'Save the person\'s non-negotiables: short lines, in their own words, for what they protect no matter what (for example rest, a safe home, a steady income). Plans and goals should never trade these away. Replaces the current list; an empty list clears it.',
+    input: { items: z.array(text()).max(12) },
+    run(plan, { items }){
+      plan.person.nonNegotiables = items.map(t => t.trim()).filter(Boolean);
+      return ok({ nonNegotiables: plan.person.nonNegotiables }, 'Non-negotiables saved.');
+    },
   },
 
   /* ---------- Phase 2: Choose ---------- */

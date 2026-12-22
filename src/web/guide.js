@@ -141,10 +141,10 @@
       { key: 'areas', q: 'How is each part of life going, from 1 to 10?', why: Q.areas.why,
         build: ({ plan }) => { const names = Object.keys(plan.baseline.areas || {}).length ? Object.keys(plan.baseline.areas) : m.areas; return sliders(names, plan.baseline.areas || {}); },
         save: v => doAction('save_baseline', { areas: v }) },
-      { key: 'values', q: 'Which values do you want to guide this year?', hint: 'Pick 3 to 5 that feel most like you. Add your own if one is missing.', why: Q.values.why,
+      { key: 'values', q: 'Which values do you want to guide this year?', hint: 'Pick 3 to 6 that feel most like you. Add your own if one is missing.', why: Q.values.why,
         build: c => {
           const opts = [...new Set([...m.values, ...c.picked])].map(v => ({ value: v, label: v }));
-          const ch = choice(opts, { multi: true, value: c.picked, max: 5 });
+          const ch = choice(opts, { multi: true, value: c.picked, max: 6 });
           const own = line('', 'Add your own value'); own.classList.add('no-enter'); const add = sec('Add', 'small');
           const doAdd = () => { const v = cap(own.value.trim()); if (!v) return; if (!opts.some(o => o.value === v)) ch.add({ value: v, label: v }); own.value = ''; own.focus(); };
           add.addEventListener('click', doAdd); own.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); doAdd(); } });
@@ -153,9 +153,10 @@
         check: (v, c) => { if (v.length < 1) throw new Error('Pick at least one value.'); c.picked = v; return v; } },
       { key: 'meanings', q: 'What does each one mean to you?', hint: 'One sentence each, in your own words.',
         build: ({ plan, picked }) => {
-          const old = Object.fromEntries((plan.person.values || []).map(v => [v.name, v.meaning]));
-          const rows = picked.map(n => ({ n, t: line(old[n] || '', `${n} means…`) }));
-          return { node: el('div', { class: 'g-stack' }, ...rows.map(r => el('label', { class: 'g-field' }, el('span', { text: r.n }), r.t))), get: () => rows.map(r => ({ name: r.n, meaning: r.t.value.trim() })) };
+          const old = Object.fromEntries((plan.person.values || []).map(v => [v.name, v]));
+          const rows = picked.map(n => ({ n, t: line(old[n]?.meaning || '', `${n} means…`) }));
+          // Keep anchors chosen earlier (through the AI) for values still picked
+          return { node: el('div', { class: 'g-stack' }, ...rows.map(r => el('label', { class: 'g-field' }, el('span', { text: r.n }), r.t))), get: () => rows.map(r => ({ name: r.n, meaning: r.t.value.trim(), ...(old[r.n]?.anchor ? { anchor: true } : {}) })) };
         },
         save: v => doAction('save_values', { values: v }) },
       { key: 'vision', q: Q.vision.ask, why: Q.vision.why, hint: 'Where you wake up, what you do, who you see, how you feel.', ...text('vision') },

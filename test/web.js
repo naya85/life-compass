@@ -51,6 +51,11 @@ const hEd = (await act('save_habit', { goalId: g.id, id: h.id, behaviour: 'Phone
 assert.equal(hEd.behaviour, 'Phone in the hall'); assert.equal(hEd.rhythm, 'weekly');
 await act('save_habit', { goalId: g.id, id: h.id, status: 'dropped' });
 assert.equal(JSON.parse((await req('/api/state', { headers: { 'x-life-compass-key': key } })).body).habits.length, 0); ok('habits can be edited and deleted');
+assert.equal((await act('save_values', { values: [{ name: 'Calm', meaning: 'Slow days', anchor: true }, { name: 'Craft', meaning: 'Care in work' }] })).status, 200);
+assert.equal((await act('save_non_negotiables', { items: ['Sleep before midnight'] })).status, 200);
+assert.equal((await act('save_non_negotiables', { items: 'nope' })).status, 400);
+const sv = JSON.parse((await req('/api/state', { headers: { 'x-life-compass-key': key } })).body).plan.person;
+assert.equal(sv.values[0].anchor, true); assert.deepEqual(sv.nonNegotiables, ['Sleep before midnight']); ok('values with anchors and non-negotiables can be saved from the dashboard');
 const s2 = JSON.parse((await req('/api/state', { headers: { 'x-life-compass-key': key } })).body);
 assert.equal(s2.habitLimit, 3); ok('state reports the phase and habit limit for the guided screens');
 const meth = JSON.parse((await req('/api/method', { headers: { 'x-life-compass-key': key } })).body);

@@ -113,6 +113,15 @@ h2{margin:0;font-size:1.02rem;font-weight:600;letter-spacing:-.01em}
 .btn{background:var(--grad);color:#fff;font-weight:600;padding:0 22px;border-radius:999px;box-shadow:var(--primary-shadow);transition:transform 100ms ease-out,filter 150ms ease}
 .btn:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){.btn:hover{filter:brightness(1.06)}}
+.vals{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.vals li{display:grid;gap:4px;align-content:start;padding:14px 16px;border-radius:18px;background:var(--fill);font-size:.86rem;color:var(--ink2)}
+.vals li.anchor{background:rgb(255 255 255 / .75);box-shadow:var(--shadow)}
+.vals b{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.98rem;font-weight:600;color:var(--ink)}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:.72rem;font-weight:600;color:#fff;background:var(--grad)}
+.nn{display:grid;gap:8px}
+.nn-title{margin:0;font-size:.84rem;font-weight:600;color:var(--ink2)}
+.nn-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.nn-list li{padding:6px 12px;border-radius:999px;background:var(--fill);font-size:.84rem}
 .wins{list-style:none;margin:0;padding:0;display:grid}
 .wins li{display:grid;gap:2px;padding:10px 0 10px 14px;border-top:1px solid var(--line);position:relative;font-size:.9rem}
 .wins li::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:1px;background:linear-gradient(180deg in oklch,#8E5CF7,#E5489B)}

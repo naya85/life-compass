@@ -29,7 +29,7 @@ export const PHASES = {
       { key: 'grateful', ask: 'Who or what are you grateful for from this past year, and why?', why: 'Gratitude reflection lifts mood a little and widens reflection from achievement to people and moments.' },
       { key: 'hard', ask: 'What was hard, and what did it teach you?', why: 'Structured reflection: what happened, so what, now what.' },
       { key: 'areas', ask: `Rate each life area from 1 to 10 today: ${DEFAULT_AREAS.join(', ')}. Rename, add or remove any.`, why: 'A baseline makes change visible later.' },
-      { key: 'values', ask: 'Which 3 to 5 values do you want to guide this year? What does each mean to you? (Not sure? Offer the values card sort.)', why: 'Values-based goals last longer; the person defines values in their own words.' },
+      { key: 'values', ask: 'Which 3 to 6 values do you want to guide this year? What does each mean to you? If they could keep only two, which are their anchors? (Not sure? Offer the values card sort.)', why: 'Values-based goals last longer; the person defines values in their own words.' },
       { key: 'vision', ask: 'Picture an ordinary good day at the end of next year. Walk me through it.', why: 'A concrete future image gives goals direction and feeds mental contrasting.' },
       { key: 'capacity', ask: 'How much time and energy do you realistically have? Hours a week, and energy from 1 to 10.', why: 'Capacity sets how many and how big the habits can be.' },
       { key: 'gentle', ask: 'What needs gentleness this year: health, grief, big changes?', why: 'Guards against over-planning in a hard season; also a safety check.' },
@@ -45,6 +45,7 @@ export const PHASES = {
       'Make each goal specific: what, how much and by when.',
       'Run WOOP for each goal: the Wish, the best Outcome, the main inner Obstacle, and a Plan for it ("If ..., then I will ...").',
       'Feasibility check: if the goals need more hours than their capacity allows, say so and ask what to shrink or postpone.',
+      'If they saved non-negotiables, check each goal against them: a goal that would cost one of them gets reshaped, not pushed through.',
       'Ask for an identity statement per goal ("I\'m someone who ...").',
     ],
   },
@@ -101,9 +102,11 @@ export const VALUES_CARDS = [
 
 export const CARD_SORT = [
   'Sort each value into one of three piles: very important to me, important to me, not important to me.',
-  'From the "very important" pile, pick your top 5.',
+  'From the "very important" pile, pick your top 3 to 6.',
+  'Optional: compare them two at a time to find the 2 anchors, the values they would keep if they could keep only two.',
   'For each, the LLM asks: "What does this mean to you, in one sentence?" and "When did you last feel you were living it?"',
-  'Save the answers with save_values, in the person\'s own words.',
+  'Save the answers with save_values, in the person\'s own words, marking the anchors.',
+  'Optional: ask what is non-negotiable for them this year (what they protect no matter what) and save it with save_non_negotiables. Check every goal and habit against these.',
 ];
 
 export function methodText(){

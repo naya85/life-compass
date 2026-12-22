@@ -19,7 +19,7 @@ export function emptyPlan(){
     version: METHOD_VERSION,
     createdAt: now,
     updatedAt: now,
-    person: { name: '', values: [], capacity: { hoursPerWeek: null, energy: null } },
+    person: { name: '', values: [], nonNegotiables: [], capacity: { hoursPerWeek: null, energy: null } },
     reflection: {},                 // proud, grateful, hard, vision, gentle, decision
     baseline: { areas: {}, at: null },
     goals: [],                      // see addGoal
@@ -37,7 +37,9 @@ let writing = Promise.resolve();
 export async function load(){
   try {
     const raw = await fs.readFile(PLAN_FILE, 'utf8');
-    return { ...emptyPlan(), ...JSON.parse(raw) };
+    const base = emptyPlan(), saved = JSON.parse(raw);
+    // Plans saved by older versions lack newer person fields: fill them in
+    return { ...base, ...saved, person: { ...base.person, ...(saved.person || {}) } };
   } catch (e) {
     if (e.code !== 'ENOENT') throw new Error(`Could not read ${PLAN_FILE}: ${e.message}`);
     return emptyPlan();

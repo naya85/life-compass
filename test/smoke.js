@@ -33,7 +33,14 @@ assert.equal(s.data.phase, 'reflect'); assert.equal(s.data.nextQuestion.key, 'pr
 await call('save_reflection', { name: 'Test', proud: 'Shipped the redesign', grateful: 'My sister', hard: 'Sleep', vision: 'Calm mornings', gentle: '', decision: 'Stay or move jobs' });
 await call('save_baseline', { areas: { health: 5, career: 6, money: 6, relationships: 7, home: 6, 'hobbies and fun': 4, 'meaning and growth': 6 } });
 const cards = await call('values_card_sort'); assert.ok(cards.data.values.length >= 30); ok('values card sort has 30+ values');
-await call('save_values', { values: [{ name: 'Growth', meaning: 'Learning what I am not good at yet' }, { name: 'Calm', meaning: 'Unhurried days' }] });
+const six = ['Growth', 'Calm', 'Craft', 'Play', 'Kindness', 'Courage'].map((name, i) => ({ name, meaning: 'Means ' + name, ...(i < 2 ? { anchor: true } : {}) }));
+const sixOk = await call('save_values', { values: six }); assert.ok(!sixOk.error); ok('six values with two anchors accepted');
+assert.ok((await call('save_values', { values: [...six, { name: 'Order', meaning: 'x' }] })).error); ok('a seventh value refused');
+const threeAnch = await call('save_values', { values: six.map(v => ({ ...v, anchor: true })) });
+assert.ok(threeAnch.error && threeAnch.error.includes('at most 2')); ok('more than two anchors refused');
+const nn = await call('save_non_negotiables', { items: ['  Rest after hard weeks ', '', 'A quiet home'] });
+assert.deepEqual(nn.data.nonNegotiables, ['Rest after hard weeks', 'A quiet home']); ok('non-negotiables saved, blanks dropped');
+await call('save_values', { values: [{ name: 'Growth', meaning: 'Learning what I am not good at yet', anchor: true }, { name: 'Calm', meaning: 'Unhurried days' }] });
 s = await call('save_capacity', { hoursPerWeek: 3, energy: 4 });
 assert.equal(s.data.habitLimit, 2); assert.equal(s.data.phase, 'choose'); ok('capacity saved, limit 2 habits, moves to Choose');
 
@@ -73,7 +80,7 @@ const rem = await call('export_reminders', { weekday: 'SU', time: '18:00' });
 assert.ok(existsSync(rem.data.file) && readFileSync(rem.data.file, 'utf8').includes('RRULE:FREQ=WEEKLY;BYDAY=SU')); ok('calendar reminders written');
 
 const plan = JSON.parse(readFileSync(path.join(dir, 'plan.json'), 'utf8'));
-assert.equal(plan.goals.length, 3); assert.equal(plan.log.length, 1); assert.equal(plan.person.values[0].name, 'Growth'); ok(`plan saved locally (${path.join(dir, 'plan.json')})`);
+assert.equal(plan.goals.length, 3); assert.equal(plan.log.length, 1); assert.equal(plan.person.values[0].name, 'Growth'); assert.equal(plan.person.values[0].anchor, true); assert.equal(plan.person.values[1].anchor, undefined); assert.equal(plan.person.nonNegotiables.length, 2); ok(`plan saved locally (${path.join(dir, 'plan.json')})`);
 
 // Lapse check uses the latest date, not the last entry
 await call('log_habit', { habitId: 'g3h1', date: new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10) });
@@ -92,6 +99,15 @@ const manyAreas = await call('save_baseline', { areas: Object.fromEntries(Array.
 assert.ok(manyAreas.error); ok('more than 12 areas refused');
 
 await client.close();
+
+{ // A plan saved before non-negotiables existed still loads with every person field
+  const { writeFileSync, mkdtempSync: mk } = await import('node:fs');
+  const old = mk(path.join(tmpdir(), 'life-compass-old-'));
+  writeFileSync(path.join(old, 'plan.json'), JSON.stringify({ person: { name: 'Old', values: [{ name: 'Calm', meaning: 'x' }], capacity: { hoursPerWeek: 2, energy: 5 } }, goals: [] }));
+  process.env.LIFE_COMPASS_DIR = old;
+  const { load } = await import('../src/store.js?old');
+  const p0 = await load(); assert.deepEqual(p0.person.nonNegotiables, []); assert.equal(p0.person.name, 'Old');
+  ok('older plans load with an empty non-negotiables list'); }
 
 { const { periodStart } = await import('../src/coach.js');
   assert.equal(periodStart('daily', '2026-11-26'), '2026-11-26');

@@ -49,7 +49,7 @@ Restart the app.
 
 Start a chat and say **"Start my Life Compass"** (or pick the `life_compass` prompt if your app shows prompts). Your AI will:
 
-1. **Reflect** with you, one question at a time (about 15 minutes)
+1. **Reflect** with you, one question at a time (about 15 minutes), including 3 to 6 values in your own words, the 2 anchors you'd keep if you could keep only two, and optional non-negotiables: what you protect no matter what
 2. Help you **choose** 1 to 3 goals tied to your values
 3. **Plan** milestones and tiny habits with cues and if-then plans
 4. Help you **act**: say "I did my walk" and it logs it
@@ -59,7 +59,7 @@ Want calendar reminders? Say "export my reminders" and import the `.ics` file it
 
 ## The dashboard
 
-A visual Compass for your plan: rings for each goal, a mountain that grows with your progress, one-tap habit tiles, what's coming up, goals with milestones, and wins.
+A visual Compass for your plan: rings for each goal, a mountain that grows with your progress, one-tap habit tiles, what's coming up, goals with milestones, your values (anchors first) and non-negotiables, and wins.
 
 **No AI needed.** The dashboard can take you through the whole method on its own: reflect one question at a time, choose goals with WOOP, break them into milestones, build tiny habits with a cue, and do the weekly, monthly and quarterly reviews. Use the **+** button, or **Start reflecting** on a new plan.
 
@@ -82,7 +82,7 @@ Or ask your AI to "open my dashboard". It runs on your computer only, at a priva
 | `src/method.js` | The method: rules, questions and steps, each with the reason it's there |
 | `src/coach.js` | Phase, what's due, capacity limits, habit strength (SRBAI), lapses |
 | `src/store.js` | Local plan file, written safely |
-| `src/index.js` | The MCP server: 21 tools, the `life_compass` prompt, and the method and plan as resources |
+| `src/index.js` | The MCP server: 25 tools, the `life_compass` prompt, and the method and plan as resources |
 | `src/web.js`, `src/web/` | The local dashboard and its small, key-protected API |
 | `test/` | End-to-end and dashboard security tests (`npm test`) |
 
